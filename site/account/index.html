@@ -279,11 +279,12 @@
       <div id="entList"></div>
     </div>
 
-    <!-- Hidden unless my_purchases() answers. The function does not exist in
-         the database yet (see _src/proposals/my-purchases.sql); until it is
-         applied this whole section stays out of the page rather than
-         apologising for itself. Nothing here needs redeploying when it
-         lands — the page simply starts getting rows. -->
+    <!-- Hidden unless my_purchases() answers. It is applied and live since
+         2026-11-26 (source: _src/backend/my-purchases.sql), so this section
+         shows; the guard stays because a function that is dropped, renamed
+         or has its grant revoked should take the section with it rather
+         than leave an empty table telling a paying learner they have never
+         paid. -->
     <div id="paySection" hidden>
       <h3 class="grouphead">
         <span lang-ar>الفواتير</span>
@@ -556,10 +557,13 @@
    * through my_purchases(), a SECURITY DEFINER function returning the few
    * columns a receipt needs and no payload at all.
    *
-   * THE FUNCTION MAY NOT EXIST YET. Until the migration in
-   * _src/proposals/my-purchases.sql is applied, this returns nothing and
-   * the section stays out of the page — rather than showing an empty list,
-   * which would tell a paying learner they have never paid.
+   * Applied and live since 2026-11-26; the readable source of what was
+   * applied is _src/backend/my-purchases.sql.
+   *
+   * THE FAILURE IS SWALLOWED ON PURPOSE. If the call errors — dropped,
+   * renamed, grant revoked — `pays` stays null and the whole section
+   * leaves the page. An empty table would tell a learner who has paid
+   * that they never have, which is worse than showing nothing.
    */
   async function loadPays() {
     pays = null;
@@ -649,7 +653,7 @@
     // Stripe issued no invoice for the one payment we have — verified on
     // the stored session, where `invoice` is null. Two changes make this
     // column real, both of them deploys and both written up in
-    // _src/proposals/README.md. Until then the cell is an em dash and the
+    // _src/backend/README.md. Until then the cell is an em dash and the
     // note under the table says who issues what.
     var act = document.createElement('div');
     act.className = 'inv-act';
