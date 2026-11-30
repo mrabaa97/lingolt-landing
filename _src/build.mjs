@@ -45,7 +45,7 @@ const SITE = 'https://kaskalba.com';
 
 // Bump when the page's content changes; it is what <lastmod> reports, and a
 // date that moves on every build teaches crawlers to ignore the field.
-const LASTMOD = '2026-11-13';
+const LASTMOD = '2026-11-30';
 
 // =============================================================================
 //  THE ONE SWITCH FOR THE WEB APP.
@@ -69,8 +69,12 @@ const LASTMOD = '2026-11-13';
 //  losing branch is REMOVED from the output rather than hidden, so no dead
 //  href to a domain that does not exist reaches a crawler.
 // =============================================================================
-const WEB_APP_LIVE = false;
-const APP_URL = 'https://app.kaskalba.com/';
+const WEB_APP_LIVE = true;
+// A path, not a host. The app moved to kaskalba.com/app/ on 2026-11-30 so
+// that it and these pages share one origin — one localStorage, one Supabase
+// session, no second sign-in on the way to paying. app.kaskalba.com stays
+// alive as a 301 to here, so any link already printed keeps working.
+const APP_URL = '/app/';
 
 // --- seeing the other branch without arming it ------------------------------
 //

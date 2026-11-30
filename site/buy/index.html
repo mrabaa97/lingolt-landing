@@ -52,6 +52,9 @@
      here, and not in the page text, so that changing a price is one line and
      never a translation job.
      ======================================================================= -->
+<!-- The catalogue, shared with the app's own plans screen. Loaded BEFORE the
+     script below, which reads window.KK_PLANS at parse time. -->
+<script src="/plans.js"></script>
 <script>
   var SUPABASE_URL = 'https://tbgwwsoepqekehegxigb.supabase.co';
   // The publishable key. Safe in a page: access is decided by database
@@ -75,24 +78,13 @@
   // It also makes the page honest about its own shape: we sell three things,
   // not five, and a learner who needs the constitution exam should not have
   // to read past four cards to find it.
-  var F_LEARN = {
-    ar: ['٢٠ مستوىً من A1 إلى B2', '١٤٢ درساً منظّماً', '٦٠ سيناريو محادثة مع تدريب النطق', 'بنوك الكلمات بالصوت', 'تتبّع التقدّم والسلسلة اليوميّة'],
-    en: ['20 levels from A1 to B2', '142 structured lessons', '60 conversation scenarios with speaking practice', 'Vocabulary banks with audio', 'Progress and daily streak'],
-    ru: ['20 уровней от A1 до B2', '142 структурированных урока', '60 разговорных сценариев с отработкой произношения', 'Словари с озвучкой', 'Прогресс и ежедневная серия'],
-    tr: ['A1’den B2’ye 20 seviye', '142 yapılandırılmış ders', 'Konuşma alıştırmalı 60 senaryo', 'Sesli kelime bankaları', 'İlerleme ve günlük seri'],
-  };
-  var F_EXAM = {
-    ar: ['كلّ نماذج A1/A2 وB1', 'تصحيحٌ فوريّ مع شرح', 'محاكاةٌ بتوقيت الامتحان', 'تتبّع نتائجك'],
-    en: ['All A1/A2 and B1 models', 'Instant marking with explanations', 'Timed like the real exam', 'Your results tracked'],
-    ru: ['Все модели A1/A2 и B1', 'Мгновенная проверка с разбором', 'Хронометраж как на экзамене', 'Отслеживание результатов'],
-    tr: ['Bütün A1/A2 ve B1 modelleri', 'Açıklamalı anında değerlendirme', 'Gerçek sınav süresiyle', 'Sonuçlarınız kaydedilir'],
-  };
-  var F_CON = {
-    ar: ['كلّ نماذج امتحان الدستور', 'شرح الإجابات', 'تتبّع نتائجك'],
-    en: ['All constitution exam models', 'Explained answers', 'Your results tracked'],
-    ru: ['Все модели экзамена по Конституции', 'Разбор ответов', 'Отслеживание результатов'],
-    tr: ['Bütün anayasa sınavı modelleri', 'Açıklamalı cevaplar', 'Sonuçlarınız kaydedilir'],
-  };
+  // The catalogue — three products, their four-language copy, and the price
+  // of each duration — lives in /plans.js, loaded above. The app shows the
+  // same plans on its own screen and reads the same file; see the header
+  // there for why it is one copy and not two.
+  var F_LEARN = window.KK_PLANS.features.learn;
+  var F_EXAM = window.KK_PLANS.features.exam;
+  var F_CON = window.KK_PLANS.features.con;
 
   // Our own endpoint, which creates the Stripe Checkout session. There are
   // no payment links in this file any more and there should never be one
@@ -105,145 +97,7 @@
   // place for it: nothing here needs to know.
   var CHECKOUT_FN = 'https://tbgwwsoepqekehegxigb.supabase.co/functions/v1/stripe-checkout';
 
-  var PRODUCTS = [
-    {
-      id: 'premium',
-      icon: '📚',
-      // Both options are recurring Stripe prices, so there is a renewal to
-      // cancel and a plan to switch. The exams are fixed periods that end
-      // on their own. It decides only which sentence the locked card shows.
-      renews: true,
-      name: { ar: 'التعلّم والسيناريوهات',
-              en: 'Learning & scenarios',
-              ru: 'Обучение и сценарии',
-              tr: 'Öğrenme ve senaryolar' },
-      tagline: { ar: 'المنهج كاملاً من A1 إلى B2، ومعه ستّون سيناريو محادثة تتكلّمها بصوتك.',
-                 en: 'The whole curriculum from A1 to B2, with sixty conversation scenarios you speak out loud.',
-                 ru: 'Вся программа от A1 до B2 и шестьдесят разговорных сценариев вслух.',
-                 tr: 'A1’den B2’ye bütün program ve sesli konuştuğunuz altmış senaryo.' },
-      features: F_LEARN,
-      options: [
-        {
-          id: 'premium_monthly',
-          amount: 14.99,   // the store price, deliberately identical
-          days: 30,
-          label: { ar: 'شهريّ', en: 'Monthly', ru: 'Месяц', tr: 'Aylık' },
-          per: { ar: 'شهريّاً', en: 'per month', ru: 'в месяц', tr: 'aylık' },
-          note: { ar: 'يتجدّد شهريّاً، ويُلغى في أيّ وقت',
-                  en: 'Renews monthly, cancel anytime',
-                  ru: 'Продлевается ежемесячно, отмена в любой момент',
-                  tr: 'Aylık yenilenir, istediğiniz zaman iptal' },
-        },
-        {
-          id: 'premium_annual',
-          amount: 99.99,
-          days: 365,
-          label: { ar: 'سنويّ', en: 'Annual', ru: 'Год', tr: 'Yıllık' },
-          per: { ar: 'سنويّاً', en: 'per year', ru: 'в год', tr: 'yıllık' },
-          note: { ar: 'سنةٌ كاملة بدفعةٍ واحدة',
-                  en: 'A full year, paid once',
-                  ru: 'Целый год одним платежом',
-                  tr: 'Tam bir yıl, tek ödeme' },
-          // Measured against OUR OWN monthly plan, which is on the same card
-          // and which the reader can therefore check. That is a comparison,
-          // not a price-reduction announcement — and it is why nothing on
-          // this page is struck through. Article 6a of Directive 98/6/EC
-          // allows a "was" price only if it was charged for 30 days.
-          compareWith: 'premium_monthly',
-          compareLabel: { ar: 'مقارنةً باثني عشر شهراً', en: 'versus twelve months',
-                          ru: 'по сравнению с 12 месяцами', tr: 'on iki aya kıyasla' },
-          badge: { ar: 'أفضل قيمة', en: 'Best value', ru: 'Выгоднее всего', tr: 'En avantajlı' },
-        },
-      ],
-    },
-    {
-      id: 'examsim',
-      icon: '🏛️',
-      renews: false,
-      name: { ar: 'محاكاة امتحان الدولة',
-              en: 'State exam simulation',
-              ru: 'Симуляция госэкзамена',
-              tr: 'Devlet sınavı simülasyonu' },
-      tagline: { ar: 'نماذج A1/A2 وB1 كاملة، بتوقيت الامتحان نفسه.',
-                 en: 'The full A1/A2 and B1 models, timed like the exam itself.',
-                 ru: 'Полные модели A1/A2 и B1 с экзаменационным хронометражем.',
-                 tr: 'Sınavın kendi süresiyle, eksiksiz A1/A2 ve B1 modelleri.' },
-      features: F_EXAM,
-      options: [
-        {
-          // WEB ONLY. apple.ts records that a two-week prepaid was skipped
-          // because "Play offers no 2-week prepaid, so iOS matches" — a store
-          // limitation, not a product decision. Stripe has no such limit, so
-          // the web offers the length the stores could not. The app honours
-          // it without knowing it exists: the entitlement is examsim until a
-          // date, and the date comes from kk_days.
-          //
-          // The stores' seven-day pass is deliberately NOT carried here;
-          // three lengths of one package is a decision too many on a page
-          // whose job is to be decided quickly.
-          id: 'examsim_biweekly',
-          // 13.99, confirmed against the Stripe product list 2026-11-25.
-          amount: 13.99,
-          days: 14,
-          label: { ar: 'أسبوعان', en: 'Two weeks', ru: 'Две недели', tr: 'İki hafta' },
-          per: { ar: 'لأسبوعين', en: 'for two weeks', ru: 'на две недели', tr: 'iki hafta için' },
-          note: { ar: 'للامتحان القريب — بلا تجديد تلقائيّ',
-                  en: 'For an exam that is close — no auto-renewal',
-                  ru: 'Для близкого экзамена — без автопродления',
-                  tr: 'Yaklaşan sınav için — otomatik yenileme yok' },
-        },
-        {
-          id: 'examsim_monthly',
-          // 19.99, read off the Stripe product list on 2026-11-25. It had
-          // been 24.99 here, taken from a number said in conversation and
-          // never checked against the dashboard — the exact mistake this
-          // file warns about two plans above. Stripe is the price; this
-          // line only repeats it.
-          amount: 19.99,
-          days: 30,
-          label: { ar: 'شهر', en: 'One month', ru: 'Месяц', tr: 'Bir ay' },
-          per: { ar: 'لشهر', en: 'for one month', ru: 'на месяц', tr: 'bir ay için' },
-          note: { ar: 'وقتٌ للاستعداد فعلاً — بلا تجديد تلقائيّ',
-                  en: 'Time to actually prepare — no auto-renewal',
-                  ru: 'Время действительно подготовиться — без автопродления',
-                  tr: 'Gerçekten hazırlanmak için zaman — otomatik yenileme yok' },
-          compareWith: 'examsim_biweekly',
-          compareLabel: { ar: 'مقارنةً بأسبوعين مرّتين', en: 'versus two fortnights',
-                          ru: 'по сравнению с двумя двухнедельными', tr: 'iki kez iki haftaya kıyasla' },
-          badge: { ar: 'الأكثر اختياراً', en: 'Most chosen', ru: 'Чаще всего выбирают', tr: 'En çok seçilen' },
-        },
-      ],
-    },
-    {
-      id: 'constitution',
-      icon: '⚖️',
-      renews: false,
-      name: { ar: 'امتحان الدستور',
-              en: 'Constitution exam',
-              ru: 'Экзамен по Конституции',
-              tr: 'Anayasa sınavı' },
-      tagline: { ar: 'امتحان الدستور وحده، لمن يحتاجه دون غيره.',
-                 en: 'The constitution exam on its own, for whoever needs only that.',
-                 ru: 'Только экзамен по Конституции — для тех, кому нужен именно он.',
-                 tr: 'Yalnızca anayasa sınavı — sadece onu isteyenler için.' },
-      features: F_CON,
-      // One length, so no switch is drawn at all. A control with a single
-      // choice is a control that asks a question it has already answered.
-      options: [
-        {
-          id: 'constitution_monthly',
-          amount: 4.99,
-          days: 30,
-          label: { ar: 'شهر', en: 'One month', ru: 'Месяц', tr: 'Bir ay' },
-          per: { ar: 'لشهر', en: 'for one month', ru: 'на месяц', tr: 'bir ay için' },
-          note: { ar: 'دفعةٌ واحدة — بلا تجديد تلقائيّ',
-                  en: 'A single payment — no auto-renewal',
-                  ru: 'Разовый платёж — без автопродления',
-                  tr: 'Tek ödeme — otomatik yenileme yok' },
-        },
-      ],
-    },
-  ];
+  var PRODUCTS = window.KK_PLANS.products;
 </script>
 
 <style>
@@ -260,6 +114,20 @@
   .wrap { max-width: 720px; margin: 0 auto; }
 
   header { text-align: center; margin-bottom: 28px; }
+  /* Above the wordmark, small, so it reads as "where you came from" rather
+     than as another thing to buy. No arrow glyph: the page direction flips
+     with the language and a neutral arrow lands on the wrong side. */
+  .backapp {
+    /* A line of its own above the wordmark, not beside it: the header is
+       centred, and inline-block put the two on one row where the link read
+       as part of the brand. width:fit-content keeps the underline the width
+       of the words. */
+    display: block; width: fit-content; margin: 0 auto 10px;
+    font-size: 14px; font-weight: 700; color: var(--green);
+    text-decoration: none; border-bottom: 1.5px solid transparent;
+  }
+  .backapp:hover { border-bottom-color: var(--green); }
+  .backapp[hidden] { display: none; }
   .brand { font-size: 28px; font-weight: 800; color: var(--green); text-decoration: none; display: inline-block; }
   .brand span { color: var(--amber); }
   h1 { font-size: 23px; margin-top: 14px; }
@@ -292,6 +160,19 @@
   /* The recommended one is lifted by a ring and a shadow, never by being
      bigger: a taller card in a grid drags its neighbours' baselines around. */
   .plan.featured { border-color: var(--green); box-shadow: 0 6px 22px rgba(29,158,117,.13); }
+  /* The plan a link asked for. Deliberately a RING rather than a different
+     border: .featured already owns the border, and a visitor who arrived by
+     ?plan=premium would otherwise see the annual ribbon's highlight move for
+     no reason they can name. The ring fades, because "this is the one you
+     clicked" is an answer to a question that is over in a second. */
+  .plan.asked { box-shadow: 0 0 0 3px var(--green), 0 6px 22px rgba(29,158,117,.18); }
+  @media (prefers-reduced-motion: no-preference) {
+    .plan.asked { animation: askedFade 2.4s ease-out forwards; }
+    @keyframes askedFade {
+      0%, 55% { box-shadow: 0 0 0 3px var(--green), 0 6px 22px rgba(29,158,117,.18); }
+      100%    { box-shadow: 0 0 0 0 rgba(29,158,117,0), 0 6px 22px rgba(29,158,117,.13); }
+    }
+  }
   .ribbon {
     position: absolute; top: -11px; inset-inline-start: 50%;
     transform: translateX(50%);
@@ -399,6 +280,20 @@
 <div class="wrap">
 
   <header>
+    <!-- THE WAY BACK, for a reader who arrived from the app.
+         The shop is a page of the site, and the app is a folder of the same
+         site, but to the reader they are one product and this looked like
+         being thrown out of it (owner, 2026-11-30: "يخرج من التطبيق بشكل
+         كامل"). Hidden by default and revealed only when the visit actually
+         came from /app/ — a shopper who arrived from the home page has no
+         app to go "back" to, and the link would be an invitation to leave
+         the page they were sent here to use. -->
+    <a class="backapp" id="backapp" href="/app/" hidden>
+      <span lang-ar>العودة إلى التطبيق</span>
+      <span lang-en>Back to the app</span>
+      <span lang-ru>Вернуться в приложение</span>
+      <span lang-tr>Uygulamaya dön</span>
+    </a>
     <a class="brand" href="/">Kas<span>Kalba</span></a>
     <h1>
       <span lang-ar>الاشتراك</span>
@@ -642,7 +537,14 @@
     html.setAttribute('dir', LANGS[l].dir);
     document.title = LANGS[l].title;
     // /account/ has no switcher either, so the language travels in the link.
-    document.getElementById('accountLink').setAttribute('href', '/account/?lang=' + l);
+    // Carry `from=app` onward when the reader reached the shop from the app:
+    // the billing page is one more step of the same journey, and without
+    // this it is the step where the way back disappears — which is exactly
+    // where the owner lost it (2026-11-30: "يفتح صفحة جديدة كليا ليس لها
+    // علاقة بالتطبيق").
+    var carry = (new URLSearchParams(location.search).get('from') === 'app')
+      ? '&from=app' : '';
+    document.getElementById('accountLink').setAttribute('href', '/account/?lang=' + l + carry);
     try { localStorage.setItem('kk_lang', l); } catch (e) {}
     renderPlans();
   }
@@ -796,6 +698,11 @@
 
     var card = document.createElement('div');
     card.className = 'plan' + (opt.badge ? ' featured' : '');
+    // Addressable, so a link can name ONE plan. The app's subscription screen
+    // sends ?plan=premium when the learner pressed the premium card there —
+    // arriving at a list of three and being asked to choose again is the same
+    // question twice, and the second time with less context than the first.
+    card.id = 'plan-' + prod.id;
 
     // The ribbon belongs to the OPTION, not the product: "best value" is
     // true of the annual plan, and saying it while the monthly one is
@@ -983,6 +890,42 @@
       host.appendChild(note);
     }
 
+    focusAskedPlan();
+  }
+
+  // ?plan=premium — the plan the learner already chose somewhere else.
+  //
+  // Called from renderPlans rather than once at start-up, because the cards do
+  // not exist until then: this page draws nothing until the session is known,
+  // and redraws when what the learner owns comes back from the server. Doing
+  // it on load would scroll to an element that is not there yet.
+  //
+  // It does nothing while the plans are still behind the sign-in step — the
+  // cards are hidden then, and a scroll to a hidden card is a jump to nowhere.
+  //
+  // THE RING IS RE-APPLIED ON EVERY DRAW, THE SCROLL HAPPENS ONCE. renderPlans
+  // empties and rebuilds the grid, and it runs at least twice on arrival: once
+  // to show the page immediately, once more when the server has said what the
+  // learner already owns. Marking the card and then forgetting meant the
+  // second pass threw the mark away — measured, the card was rebuilt bare
+  // while the page sat scrolled to it for no visible reason. Scrolling is the
+  // opposite case: doing it twice would drag the page back under someone who
+  // had started reading.
+  var askedScrolled = false;
+  function focusAskedPlan() {
+    if (!asked) return;
+    var plans = document.getElementById('plans');
+    if (!plans || plans.hidden) return;
+    var card = document.getElementById('plan-' + asked);
+    if (!card) return;           // an unknown name: show the list, say nothing
+    card.classList.add('asked');
+    if (askedScrolled) return;
+    askedScrolled = true;
+    try {
+      card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (e) {
+      card.scrollIntoView();     // older browsers take no options
+    }
   }
 
   // Ask our own function for a Checkout session, then follow it.
@@ -1104,11 +1047,50 @@
   // Which means every link to /buy/ must carry ?lang=, or a Turkish learner
   // arrives at an Arabic page with no way out of it.
   var qs = new URLSearchParams(location.search);
+  // Which plan the link named, if any. Read here and consumed by
+  // focusAskedPlan() the first time the cards actually exist.
+  var asked = qs.get('plan');
   var stored = null;
   try { stored = localStorage.getItem('kk_lang'); } catch (e) {}
   applyLang(qs.get('lang') || stored || (navigator.language || 'ar').slice(0, 2));
 
-  if (qs.get('paid')) document.getElementById('paid').hidden = false;
+  // BACK INTO THE APP AFTER PAYING.
+  //
+  // Stripe returns the buyer to success_url, which the checkout function
+  // sets to /buy/?paid=1 — this page. That was right when the shop WAS the
+  // product's front door; it is wrong now, and the owner met it: he paid
+  // inside the app and landed on a page of the site with a sign-in form on
+  // it (2026-11-30, "اتفقنا بانه يجب الا يكون هناك شيء خارج التطبيق").
+  //
+  // The proper fix is one line in the edge function — success_url pointing
+  // at /app/ — and that is a production deploy of payment code, which
+  // waits for the owner's word. Until then the page sends them on itself.
+  // replace(), not assign(): the back button must not walk them into a
+  // checkout that is already finished.
+  //
+  // The box below still exists and shows for the instant before the jump,
+  // and remains the whole answer if scripting of the jump ever fails.
+  if (qs.get('paid')) {
+    document.getElementById('paid').hidden = false;
+    try { location.replace('/app/?paid=1'); } catch (e) {}
+  }
+
+  // Did this visit come from the app? Two signals, because neither alone is
+  // reliable: the app puts from=app on the link it builds, and the referrer
+  // catches a reader who came back to the tab later or followed a link we
+  // did not build. A referrer can be stripped by the browser and a query
+  // string can be dropped by a copy-paste, so the link shows if EITHER says
+  // so, and stays hidden when both are silent.
+  (function () {
+    var fromApp = qs.get('from') === 'app';
+    try {
+      fromApp = fromApp ||
+        (document.referrer || '').indexOf(location.origin + '/app/') === 0;
+    } catch (e) {}
+    if (!fromApp) return;
+    var b = document.getElementById('backapp');
+    if (b) b.hidden = false;
+  })();
 
   // A session from an earlier visit, so nobody signs in twice to buy twice.
   sb.auth.getSession().then(async function (r) {

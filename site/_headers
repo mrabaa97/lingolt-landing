@@ -73,6 +73,32 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://tbgwwsoepqekehegxigb.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Robots-Tag: noindex, nofollow
 
+# The app itself, served from this origin since 2026-11-30 so that it and the
+# site share one localStorage and therefore one Supabase session.
+#
+# IT NEEDS MORE THAN THE PAGES DO, and each addition is here for a named
+# reason rather than to make a console warning go away:
+#
+#   media-src audio.kaskalba.com — the clips. 1,529 of them are remote, and
+#     `default-src 'self'` alone would mute every one. This is the directive
+#     that governs an <audio> element's source, which is how expo-audio plays
+#     (AudioPlayer.web.js:243, `new Audio(url)`), and it needs no CORS.
+#   blob: in img-src and media-src — expo-audio's preload path builds blob
+#     URLs. Nothing calls it today, but the day something does, a blocked
+#     blob: would look exactly like the silence we spent two days on.
+#   'unsafe-inline' in script-src — the boot splash deploy.mjs writes into
+#     index.html is inline, and React Native Web injects its stylesheet the
+#     same way.
+#
+# WHAT IS DELIBERATELY ABSENT: 'unsafe-eval'. A production Expo export does
+# not need it. If the app ever breaks here with an eval complaint, that is a
+# bundler setting to fix, not a directive to add.
+/app/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: https://audio.kaskalba.com; font-src 'self' data:; connect-src 'self' https://tbgwwsoepqekehegxigb.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  # The app is not a search result. kaskalba.com is.
+  X-Robots-Tag: noindex, nofollow
+
 # Thirty days, and deliberately NOT `immutable`.
 #
 # `immutable` is correct only for a filename that changes whenever its

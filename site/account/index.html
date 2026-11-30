@@ -65,6 +65,19 @@
   .wrap { max-width: 720px; margin: 0 auto; }
 
   header { text-align: center; margin-bottom: 28px; }
+  /* Above the wordmark, small, so it reads as "where you came from". No
+     arrow glyph: the page direction flips with the language. */
+  .backapp {
+    /* A line of its own above the wordmark, not beside it: the header is
+       centred, and inline-block put the two on one row where the link read
+       as part of the brand. width:fit-content keeps the underline the width
+       of the words. */
+    display: block; width: fit-content; margin: 0 auto 10px;
+    font-size: 14px; font-weight: 700; color: var(--green);
+    text-decoration: none; border-bottom: 1.5px solid transparent;
+  }
+  .backapp:hover { border-bottom-color: var(--green); }
+  .backapp[hidden] { display: none; }
   .brand { font-size: 28px; font-weight: 800; color: var(--green); text-decoration: none; display: inline-block; }
   .brand span { color: var(--amber); }
   h1 { font-size: 23px; margin-top: 14px; }
@@ -202,6 +215,16 @@
 <div class="wrap">
 
   <header>
+    <!-- The way back, for a reader who arrived from the app. Same reason
+         and same rule as the shop page: shown only when the visit actually
+         came from /app/, because a visitor from the home page has no app
+         to return to. -->
+    <a class="backapp" id="backapp" href="/app/" hidden>
+      <span lang-ar>العودة إلى التطبيق</span>
+      <span lang-en>Back to the app</span>
+      <span lang-ru>Вернуться в приложение</span>
+      <span lang-tr>Uygulamaya dön</span>
+    </a>
     <a class="brand" href="/">Kas<span>Kalba</span></a>
     <h1>
       <span lang-ar>حسابك</span>
@@ -850,6 +873,20 @@
   var stored = null;
   try { stored = localStorage.getItem('kk_lang'); } catch (e) {}
   applyLang(qs.get('lang') || stored || (navigator.language || 'ar').slice(0, 2));
+
+  // Did this visit come from the app? from=app on the link the app builds,
+  // or a referrer under /app/ for a link we did not build. Either is
+  // enough; neither alone is reliable.
+  (function () {
+    var fromApp = qs.get('from') === 'app';
+    try {
+      fromApp = fromApp ||
+        (document.referrer || '').indexOf(location.origin + '/app/') === 0;
+    } catch (e) {}
+    if (!fromApp) return;
+    var b = document.getElementById('backapp');
+    if (b) b.hidden = false;
+  })();
 
   sb.auth.getSession().then(async function (r) {
     user = (r.data && r.data.session && r.data.session.user) || null;

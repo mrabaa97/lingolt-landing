@@ -1,10 +1,21 @@
 User-agent: *
 Allow: /
 
-# The homepage source the four language pages are built from. GitHub Pages
-# runs Jekyll, which already leaves underscore-prefixed directories out of
-# what it publishes, so this path should not exist on the server at all —
-# the rule is here in case that ever stops being true.
+# The homepage source the four language pages are built from. On Cloudflare
+# Pages this path is hidden by POSITION, not by a rule: _src/ sits outside
+# the published directory (site/), so the server has nothing to serve and
+# /_src/anything answers 404. Verified on 2026-11-26. The line stays in case
+# the publish directory is ever widened by mistake.
 Disallow: /_src/
+
+# The web app, served from this origin since 2026-11-30 so it shares one
+# Supabase session with the shop. It is the product, not a page that should
+# compete with kaskalba.com in a search result — and a crawler walking a
+# 10 MB bundle gains nothing. This is the only place the instruction can be
+# read: a robots.txt under /app/ would never be fetched, because crawlers
+# read robots.txt from the domain root and only from there. The page itself
+# also carries <meta name="robots" content="noindex, nofollow">, and
+# _headers sends the same as X-Robots-Tag for crawlers that skip meta tags.
+Disallow: /app/
 
 Sitemap: https://kaskalba.com/sitemap.xml

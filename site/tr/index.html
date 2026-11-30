@@ -174,6 +174,32 @@
      baseline without the emoji it replaced dictating the line height. */
   .logo { direction: ltr; display: inline-flex; align-items: center; gap: 9px; }
   .logo-mark { width: 34px; height: 34px; display: block; flex: 0 0 auto; }
+  /* The right-hand end of the header: sign in, then the language picker.
+     A row of its own because .nav is space-between and a third child would
+     spread all three across the bar. */
+  .navend { display: flex; align-items: center; gap: 10px; }
+  /* Deliberately QUIETER than the hero button — same family, no fill. The
+     hero is the page's one call to action; a second solid green pill in the
+     header would split the reader's attention between two buttons that go
+     to the same place. */
+  .signin {
+    display: inline-flex; align-items: center;
+    border: 1.5px solid var(--green); color: var(--green); background: #fff;
+    border-radius: 999px; padding: 7px 16px;
+    font-size: .95rem; font-weight: 700; text-decoration: none;
+    /* A pill is a pill, not a paragraph. Without this "تسجيل الدخول" broke
+       across two lines at 430px — it FIT, so nothing overflowed and no test
+       of width would have caught it; it simply looked wrong. */
+    white-space: nowrap;
+    transition: background .18s, color .18s, box-shadow .18s;
+  }
+  .signin:hover { background: var(--green); color: #fff; }
+  .signin:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(29,158,117,.25); }
+  /* On a narrow phone the header holds a logo, a sign-in pill and a language
+     picker, and the three together overflow. The picker stays — it is the
+     only way to change language — and sign-in goes, because the hero button
+     two lines below leads to the same screen. */
+  @media (max-width: 420px) { .signin { display: none; } }
   /* Language picker. The trigger keeps the pill this page already uses; the
      panel is ours, because a native <select> hands the open list to the
      browser and no CSS reaches inside it. */
@@ -463,7 +489,21 @@
 <header>
   <div class="wrap nav">
     <a class="logo" href="/tr/"><img class="logo-mark" src="/img/logo.webp" alt="" width="34" height="34">Kas<span>Kalba</span></a>
-    <div class="lang" id="lang">
+    <div class="navend">
+      <!-- SIGN IN, not "start learning" — the hero already says that, and it
+           says it to someone who has never been here. The header is read by
+           the other person: the learner who came back and wants their place
+           in the course, not a pitch. Same destination (the app gates on
+           sign-in), different promise, and the two never compete for the
+           same reader.
+           app-live, so it disappears with the hero button if WEB_APP_LIVE
+           is ever switched off — a sign-in link to a product that is not
+           reachable is worse than no link. -->
+      <a class="signin" id="signin" href="/app/?lang=tr">
+        <span class="s-in">Giriş yap</span>
+        <span class="s-out" hidden>Çıkış yap</span>
+      </a>
+      <div class="lang" id="lang">
       <button class="lang-btn" id="langTrigger" type="button"
               aria-haspopup="true" aria-expanded="false" aria-label="Dil">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg><span>Türkçe</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -474,6 +514,7 @@
         <li><a href="/ru/" hreflang="ru"><span>Русский</span><svg class="tick" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></a></li>
         <li><a href="/tr/" hreflang="tr" aria-current="page"><span>Türkçe</span><svg class="tick" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></a></li>
       </ul>
+    </div>
     </div>
   </div>
 </header>
@@ -490,10 +531,21 @@
          the store, find it, install it, come back" is where most of them are
          lost. Everything marked app-live/app-soon is kept or deleted by
          WEB_APP_LIVE in build.mjs; see the note there before flipping it. -->
+    <div class="ctas">
+      <!-- ?lang= is not decoration: the app READS it (siteLang.web.ts) and
+           saves it as the learner's language, which is what lets the web
+           build skip its language screen entirely. Drop it and a new learner
+           is asked a question this page already answered. -->
+      <a class="cta web" href="/app/?lang=tr">
+        <span>Hemen öğrenmeye başlayın</span>
+      </a>
+    </div>
+    <div class="cta-note">Doğrudan tarayıcınızda — kurulum yok, mağaza yok</div>
 
     <!-- The stores keep their own row underneath, and the word before it is
          what turns two loud green buttons into a choice: one way, or the
          other. Without it the reader is asked the same question twice. -->
+    <div class="or">ya da telefonunuza kurun</div>
 
     <div class="ctas stores">
       <a class="cta" href="https://play.google.com/store/apps/details?id=com.rabaa.ltlearn">
@@ -675,8 +727,8 @@
            button they just saw. Both arms are here so the two cannot drift
            apart — build.mjs keeps one. -->
       <div class="step"><div class="n">1</div>
-        <h3>Uygulamayı indirin</h3>
-        <p>Google Play veya App Store’da ücretsiz; tek dokunuşta giriş.</p>
+        <h3>Hemen açın</h3>
+        <p>Kurulum olmadan tarayıcınızda ya da Google Play veya App Store’dan. İlerlemeniz ikisinde de aynıdır: cihazda değil, hesabınızda durur.</p>
       </div>
       <div class="step"><div class="n">2</div>
         <h3>Dilinizi seçin, A1’den başlayın</h3>
@@ -789,6 +841,31 @@
   </div>
 </footer>
 
+<script>
+// THE HEADER BUTTON KNOWS WHETHER YOU ARE SIGNED IN.
+//
+// It said "sign in" to someone who already was (owner, 2026-11-30). The
+// app and this page share one origin since the move to kaskalba.com/app/,
+// which means they share one localStorage — so the Supabase session is
+// readable from here without loading supabase-js, which the strict
+// Content-Security-Policy on these pages would block anyway.
+//
+// We only LOOK at the token; signing out is done by the app, which owns
+// the session and can revoke it properly. ?signout=1 is the instruction,
+// and the app returns the reader to this page when it is done.
+(function () {
+  var a = document.getElementById('signin');
+  if (!a) return;                       // the app is switched off
+  var tok = null;
+  try { tok = localStorage.getItem('sb-tbgwwsoepqekehegxigb-auth-token'); } catch (e) {}
+  if (!tok) return;                     // signed out: the label is right
+  a.href = '/app/?signout=1';
+  var hide = a.querySelectorAll('.s-in');
+  var show = a.querySelectorAll('.s-out');
+  for (var i = 0; i < hide.length; i++) hide[i].hidden = true;
+  for (var j = 0; j < show.length; j++) show[j].hidden = false;
+})();
+</script>
 <script>
   var wrap = document.getElementById('lang');
   var trigger = document.getElementById('langTrigger');
