@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>الصفحة غير موجودة — KasKalba</title>
+<title>الصفحة غير موجودة | KasKalba</title>
 <meta name="robots" content="noindex, follow" />
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png" />
@@ -84,7 +84,7 @@
 
     <p lang-ar>ربّما تغيّر العنوان، أو في الرابط خطأٌ مطبعيّ. الصفحة الرئيسيّة تبدأ من هنا.</p>
     <p lang-en>The address may have changed, or the link has a typo. The homepage starts here.</p>
-    <p lang-ru>Возможно, адрес изменился или в ссылке опечатка. Главная страница — здесь.</p>
+    <p lang-ru>Возможно, адрес изменился или в ссылке опечатка. Главная страница находится здесь.</p>
     <p lang-tr>Adres değişmiş ya da bağlantıda bir yazım hatası olabilir. Ana sayfa burada.</p>
 
     <div class="links">
@@ -93,10 +93,14 @@
       <a href="/ru/" lang-ru>Главная</a>
       <a href="/tr/" lang-tr>Ana sayfa</a>
 
-      <a class="ghost" href="/account/" lang-ar>حسابك</a>
-      <a class="ghost" href="/account/" lang-en>Your account</a>
-      <a class="ghost" href="/account/" lang-ru>Ваш аккаунт</a>
-      <a class="ghost" href="/account/" lang-tr>Hesabınız</a>
+      <!-- The second link pointed at /account/, which was deleted on
+           2026-12-01 along with /buy/: the app does both inside itself.
+           It is the app's own address now, so a lost visitor who was
+           looking for their account still lands somewhere that has one. -->
+      <a class="ghost" href="/app/" lang-ar>افتح التطبيق</a>
+      <a class="ghost" href="/app/" lang-en>Open the app</a>
+      <a class="ghost" href="/app/" lang-ru>Открыть приложение</a>
+      <a class="ghost" href="/app/" lang-tr>Uygulamayı aç</a>
     </div>
   </div>
 

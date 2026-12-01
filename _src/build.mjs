@@ -45,7 +45,7 @@ const SITE = 'https://kaskalba.com';
 
 // Bump when the page's content changes; it is what <lastmod> reports, and a
 // date that moves on every build teaches crawlers to ignore the field.
-const LASTMOD = '2026-11-30';
+const LASTMOD = '2026-12-01';
 
 // =============================================================================
 //  THE ONE SWITCH FOR THE WEB APP.
@@ -104,22 +104,22 @@ const LANGS = {
   // that address must keep answering with a page rather than a redirect.
   ar: {
     path: '/ar/', dir: 'rtl', name: 'العربية', ogLocale: 'ar_AR', pickerLabel: 'اللغة',
-    title: 'تعلّم اللغة الليتوانية بالعربية — من الصفر إلى B2 | KasKalba',
+    title: 'تعلّم اللغة الليتوانية بالعربية: من الصفر إلى B2 | KasKalba',
     desc: 'تطبيق لتعلّم الليتوانية بشرح عربي: ٢٠ مستوى من A1 إلى B2، و٦٠ سيناريو محادثة تتكلّمها بصوتك، ونماذج امتحان الدولة وامتحان الدستور. ابدأ مجاناً بأوّل ٣ مستويات.',
   },
   en: {
     path: '/', dir: 'ltr', name: 'English', ogLocale: 'en_US', pickerLabel: 'Language',
-    title: 'Learn Lithuanian from zero to B2 — KasKalba',
-    desc: 'Learn Lithuanian in English — 20 levels from A1 to B2, 60 spoken scenarios with pronunciation practice, and mock state language and constitution exams. First 3 levels free.',
+    title: 'Learn Lithuanian from zero to B2 | KasKalba',
+    desc: 'Learn Lithuanian in English: 20 levels from A1 to B2, 60 spoken scenarios with pronunciation practice, and mock state language and constitution exams. First 3 levels free.',
   },
   ru: {
     path: '/ru/', dir: 'ltr', name: 'Русский', ogLocale: 'ru_RU', pickerLabel: 'Язык',
-    title: 'Литовский язык с нуля до B2 — KasKalba',
+    title: 'Литовский язык с нуля до B2 | KasKalba',
     desc: 'Литовский с объяснениями на русском: 20 уровней от A1 до B2, 60 разговорных сценариев вслух, пробные госэкзамен и экзамен по Конституции. Первые 3 уровня бесплатно.',
   },
   tr: {
     path: '/tr/', dir: 'ltr', name: 'Türkçe', ogLocale: 'tr_TR', pickerLabel: 'Dil',
-    title: 'Sıfırdan B2’ye Litvanca öğrenin — KasKalba',
+    title: 'Sıfırdan B2’ye Litvanca öğrenin | KasKalba',
     desc: 'Türkçe anlatımla Litvanca: A1’den B2’ye 20 seviye, sesli konuştuğunuz 60 diyalog senaryosu ve devlet dil sınavı ile Anayasa sınavı denemeleri. İlk 3 seviye ücretsiz.',
   },
 };

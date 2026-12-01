@@ -12,9 +12,11 @@
 #  because GitHub Pages requires it on the free plan. Everything pushed to
 #  it is world-readable — on every branch, not just main.
 #
-#  These four hold what should not be: the sales figures and pricing
-#  reasoning, the whole architecture, the migration plan, and the source of
-#  both payment functions together with the NAMES of all seven secrets.
+#  These five hold what should not be: the sales figures and pricing
+#  reasoning, the whole architecture, the migration plan, the source of
+#  both payment functions together with the NAMES of all seven secrets,
+#  and the live-switch checklist, which names those same secrets and spells
+#  out the order in which the payment path is armed.
 #
 #  They are ignored rather than merely left unstaged, because "remember not
 #  to add these" is not a safeguard — one `git add -A` ends it. The real
@@ -24,5 +26,6 @@
 _src/ROADMAP.md
 _src/ARCHITECTURE.md
 _src/MIGRATION-CLOUDFLARE.md
+_src/STRIPE-LIVE-CHECKLIST.md
 _src/backend/
 # ───────────────────────────────────────────────────────────────────────

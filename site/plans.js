@@ -116,31 +116,33 @@
           // three lengths of one package is a decision too many on a page
           // whose job is to be decided quickly.
           id: 'examsim_biweekly',
-          // 13.99, confirmed against the Stripe product list 2026-11-25.
-          amount: 13.99,
+          // 14.99 since 2026-12-01: the owner created the live-mode prices
+          // and approved them, and this line was read off his own screenshot
+          // of the Stripe price page, not off a number said in conversation.
+          // It was 13.99 in test mode.
+          amount: 14.99,
           days: 14,
           label: { ar: 'أسبوعان', en: 'Two weeks', ru: 'Две недели', tr: 'İki hafta' },
           per: { ar: 'لأسبوعين', en: 'for two weeks', ru: 'на две недели', tr: 'iki hafta için' },
-          note: { ar: 'للامتحان القريب — بلا تجديد تلقائيّ',
-                  en: 'For an exam that is close — no auto-renewal',
-                  ru: 'Для близкого экзамена — без автопродления',
-                  tr: 'Yaklaşan sınav için — otomatik yenileme yok' },
+          note: { ar: 'للامتحان القريب، بلا تجديد تلقائيّ',
+                  en: 'For an exam that is close, with no auto-renewal',
+                  ru: 'Для близкого экзамена, без автопродления',
+                  tr: 'Yaklaşan sınav için, otomatik yenileme yok' },
         },
         {
           id: 'examsim_monthly',
-          // 19.99, read off the Stripe product list on 2026-11-25. It had
-          // been 24.99 here, taken from a number said in conversation and
-          // never checked against the dashboard — the exact mistake this
-          // file warns about two plans above. Stripe is the price; this
-          // line only repeats it.
-          amount: 19.99,
+          // 24.99 in live mode, read off the owner's own screenshot of the
+          // Stripe price page on 2026-12-01 and approved by him. It was
+          // 19.99 in test mode. Stripe is the price; this line only repeats
+          // it, which is the whole rule this file keeps.
+          amount: 24.99,
           days: 30,
           label: { ar: 'شهر', en: 'One month', ru: 'Месяц', tr: 'Bir ay' },
           per: { ar: 'لشهر', en: 'for one month', ru: 'на месяц', tr: 'bir ay için' },
-          note: { ar: 'وقتٌ للاستعداد فعلاً — بلا تجديد تلقائيّ',
-                  en: 'Time to actually prepare — no auto-renewal',
-                  ru: 'Время действительно подготовиться — без автопродления',
-                  tr: 'Gerçekten hazırlanmak için zaman — otomatik yenileme yok' },
+          note: { ar: 'وقتٌ للاستعداد فعلاً، بلا تجديد تلقائيّ',
+                  en: 'Time to actually prepare, with no auto-renewal',
+                  ru: 'Время действительно подготовиться, без автопродления',
+                  tr: 'Gerçekten hazırlanmak için zaman, otomatik yenileme yok' },
           compareWith: 'examsim_biweekly',
           compareLabel: { ar: 'مقارنةً بأسبوعين مرّتين', en: 'versus two fortnights',
                           ru: 'по сравнению с двумя двухнедельными', tr: 'iki kez iki haftaya kıyasla' },
@@ -158,22 +160,24 @@
               tr: 'Anayasa sınavı' },
       tagline: { ar: 'امتحان الدستور وحده، لمن يحتاجه دون غيره.',
                  en: 'The constitution exam on its own, for whoever needs only that.',
-                 ru: 'Только экзамен по Конституции — для тех, кому нужен именно он.',
-                 tr: 'Yalnızca anayasa sınavı — sadece onu isteyenler için.' },
+                 ru: 'Только экзамен по Конституции, для тех, кому нужен именно он.',
+                 tr: 'Yalnızca anayasa sınavı, sadece onu isteyenler için.' },
       features: F_CON,
       // One length, so no switch is drawn at all. A control with a single
       // choice is a control that asks a question it has already answered.
       options: [
         {
           id: 'constitution_monthly',
-          amount: 4.99,
+          // 12.99 in live mode (owner's screenshot, 2026-12-01). It was
+          // 4.99 in test mode.
+          amount: 12.99,
           days: 30,
           label: { ar: 'شهر', en: 'One month', ru: 'Месяц', tr: 'Bir ay' },
           per: { ar: 'لشهر', en: 'for one month', ru: 'на месяц', tr: 'bir ay için' },
-          note: { ar: 'دفعةٌ واحدة — بلا تجديد تلقائيّ',
-                  en: 'A single payment — no auto-renewal',
-                  ru: 'Разовый платёж — без автопродления',
-                  tr: 'Tek ödeme — otomatik yenileme yok' },
+          note: { ar: 'دفعةٌ واحدة، بلا تجديد تلقائيّ',
+                  en: 'A single payment, with no auto-renewal',
+                  ru: 'Разовый платёж, без автопродления',
+                  tr: 'Tek ödeme, otomatik yenileme yok' },
         },
       ],
     },
